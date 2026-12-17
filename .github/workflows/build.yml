@@ -2,6 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,7 +25,14 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - name: Rename
         run: cp src/app/build/outputs/apk/debug/app-debug.apk CT200h-Monitor.apk
+      # Pull requests: test APK as a downloadable artifact, no public release
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: CT200h-Monitor-test
+          path: CT200h-Monitor.apk
       - uses: softprops/action-gh-release@v2
+        if: github.event_name != 'pull_request'
         with:
           tag_name: build-${{ github.run_number }}
           name: CT200h Monitor ${{ github.run_number }}
